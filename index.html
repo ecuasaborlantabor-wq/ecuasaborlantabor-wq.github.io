@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Voice Over Artist Portfolio</title>
+    <style>
+        :root {
+            --bg-color: #0a0a12;
+            --card-bg: #161625;
+            --electric-blue: #00e5ff;
+            --text-main: #ffffff;
+            --text-muted: #b0b0b0;
+        }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+        header {
+            padding: 80px 20px;
+            text-align: center;
+            background: linear-gradient(180deg, #0f0f1e 0%, var(--bg-color) 100%);
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: var(--electric-blue);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .subheading {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--electric-blue);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            border-left: 4px solid var(--electric-blue);
+            transition: transform 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            margin-top: 0;
+            color: var(--electric-blue);
+        }
+        .demo-section {
+            text-align: center;
+            margin: 60px 0;
+            padding: 40px;
+            background: rgba(0, 229, 255, 0.05);
+            border-radius: 15px;
+        }
+        .contact-section {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .btn {
+            display: inline-block;
+            background-color: var(--electric-blue);
+            color: var(--bg-color);
+            padding: 15px 30px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            margin-top: 20px;
+            transition: opacity 0.3s;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        footer {
+            text-align: center;
+            padding: 40px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>English Voice Over Artist</h1>
+        <p class="subheading">Clear, confident American-accent English for your next project</p>
+    </header>
+
+    <div class="container">
+        <div style="text-align: center;">
+            <h2 class="section-title">Services</h2>
+        </div>
+        <div class="services-grid">
+            <div class="card">
+                <h3>Voice-Over</h3>
+                <p>Professional narration for videos, documentaries, and corporate presentations.</p>
+            </div>
+            <div class="card">
+                <h3>Script Reading</h3>
+                <p>Engaging delivery of your scripts with perfect pacing and clarity.</p>
+            </div>
+            <div class="card">
+                <h3>Audio Recording</h3>
+                <p>High-quality audio captures for any project needs.</p>
+            </div>
+            <div class="card">
+                <h3>English Voice Acting</h3>
+                <p>Dynamic character voices and emotional range for creative media.</p>
+            </div>
+            <div class="card">
+                <h3>English Conversation</h3>
+                <p>Natural, conversational recordings for educational or marketing content.</p>
+            </div>
+            <div class="card">
+                <h3>Sales & Cold-Call Recordings</h3>
+                <p>Persuasive and professional recordings for outreach and IVR systems.</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2 class="section-title">Audio Demos</h2>
+            <p>High-quality audio samples are currently being curated and will be added to this section very soon. Stay tuned!</p>
+        </div>
+
+        <div class="contact-section">
+            <h2 class="section-title">Get In Touch</h2>
+            <p>Ready to start your next project? Contact me today for a quote or custom demo.</p>
+            <a href="mailto:ecuasaborlantabor@gmail.com" class="btn">Email Me</a>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 English Voice Over Artist. All rights reserved.
+    </footer>
+</body>
+</html>
