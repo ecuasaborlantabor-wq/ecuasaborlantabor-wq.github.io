@@ -33,7 +33,45 @@ function addRoad(coords,kind){if(coords.length<2)return;const route=coords.map(p
 function addArea(coords,color){if(coords.length<4)return;const pts=coords.map(p=>xy(p.lat,p.lon));const sh=new THREE.Shape();sh.moveTo(pts[0][0],-pts[0][1]);for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],-pts[i][1]);sh.closePath();const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat(color));m.position.y=.015;osmGroup.add(m)}
 function addBuilding(coords,tags){if(coords.length<4||buildingLots.length>45000)return;const pts=coords.map(p=>xy(p.lat,p.lon));let minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;for(const p of pts){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minZ=Math.min(minZ,p[1]);maxZ=Math.max(maxZ,p[1])}const w=maxX-minX,d=maxZ-minZ;if(w<.08||d<.08||w>18||d>18)return;const levels=Number(tags['building:levels']||tags['building:levels:aboveground']||0),h=Math.max(.28,Math.min(4.5,levels?levels*.24:.6+rnd()*.9));buildingLots.push({x:(minX+maxX)/2,z:(minZ+maxZ)/2,w,d,h,color:[0xd8cbb5,0xe4d8c3,0xc7b49a,0xbca58c,0xe8dfce,0xb8b1a5][Math.floor(rnd()*6)]})}
 function buildBatchedCity(){const dummy=new THREE.Object3D();if(roadSegments.length){const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0x42494d),roadSegments.length);for(let i=0;i<roadSegments.length;i++){const r=roadSegments[i];dummy.position.set(r.x,r.y,r.z);dummy.rotation.set(0,r.angle,0);dummy.scale.set(r.width,.13,r.len);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true;osmGroup.add(mesh)}if(buildingLots.length){const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),buildingLots.length),color=new THREE.Color();for(let i=0;i<buildingLots.length;i++){const b=buildingLots[i];dummy.position.set(b.x,terrainHeight(b.x,b.z)+b.h/2,b.z);dummy.rotation.set(0,0,0);dummy.scale.set(b.w,b.h,b.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,color.setHex(b.color))}mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;osmGroup.add(mesh)}}
-async function loadRealOran(){const q='[out:json][timeout:90];(way["highway"](35.68,-0.67,35.735,-0.58);way["building"](35.68,-0.67,35.735,-0.58);way["natural"="coastline"](35.68,-0.67,35.735,-0.58);way["leisure"~"park|garden"](35.68,-0.67,35.735,-0.58);way["landuse"~"grass|forest|residential|commercial|industrial"](35.68,-0.67,35.735,-0.58););out body geom;';const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];for(const url of endpoints){try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q)});if(!res.ok)throw Error('Map service busy');const data=await res.json();for(const el of data.elements||[]){if(!el.geometry)continue;if(el.tags&&el.tags.highway)addRoad(el.geometry,el.tags.highway);else if(el.tags&&el.tags.building)addBuilding(el.geometry,el.tags);else if(el.tags&&(el.tags.leisure==='park'||el.tags.leisure==='garden'||el.tags.landuse==='grass'||el.tags.landuse==='forest'))addArea(el.geometry,0x788b60);else if(el.tags&&el.tags.natural==='coastline'){for(let i=1;i<el.geometry.length;i++){const a=xy(el.geometry[i-1].lat,el.geometry[i-1].lon),b=xy(el.geometry[i].lat,el.geometry[i].lon);const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len>1){const shore=new THREE.Mesh(new THREE.BoxGeometry(2,.18,len),mat(0xd9c69d));shore.position.set((a[0]+b[0])/2,.02,(a[1]+b[1])/2);shore.rotation.y=Math.atan2(dx,dz);osmGroup.add(shore)}}}}spawnTraffic();document.querySelector('#mission').textContent='Real Oran map loaded · '+(data.elements||[]).length+' map features';return}catch(e){console.warn('OSM endpoint unavailable',e)}}document.querySelector('#mission').textContent='Could not load real map data. Check internet and reload.'}
+async function loadRealOran(){
+ const status=document.querySelector('#mission'),cacheKey='oran_osm_central_v4';
+ const apply=data=>{
+  status.textContent='Building Oran streets…';
+  for(const el of data.elements||[]){
+   if(!el.geometry)continue;
+   if(el.tags&&el.tags.highway)addRoad(el.geometry,el.tags.highway);
+   else if(el.tags&&el.tags.building)addBuilding(el.geometry,el.tags);
+   else if(el.tags&&(el.tags.leisure==='park'||el.tags.leisure==='garden'||el.tags.landuse==='grass'||el.tags.landuse==='forest'))addArea(el.geometry,0x788b60);
+   else if(el.tags&&el.tags.natural==='coastline'){
+    for(let i=1;i<el.geometry.length;i++){
+     const a=xy(el.geometry[i-1].lat,el.geometry[i-1].lon),b=xy(el.geometry[i].lat,el.geometry[i].lon);
+     const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+     if(len>1)roadSegments.push({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,len,angle:Math.atan2(dx,dz),width:1.5,y:.02});
+    }
+   }
+  }
+  buildBatchedCity();spawnTraffic();
+  for(const p of pedestrians){
+   if(trafficRoutes.length){const route=trafficRoutes[Math.floor(rnd()*trafficRoutes.length)],pt=route[Math.floor(rnd()*route.length)];p.g.position.set(pt[0]+(rnd()-.5)*.35,terrainHeight(pt[0],pt[1]),pt[1]+(rnd()-.5)*.35)}
+  }
+  status.textContent='Oran map ready · '+(data.elements||[]).length+' map features';
+ };
+ try{const cached=localStorage.getItem(cacheKey);if(cached){apply(JSON.parse(cached));return}}catch(e){console.warn('Map cache unavailable',e)}
+ const q='[out:json][timeout:25];(way["highway"](35.68,-0.67,35.735,-0.58);way["building"](35.68,-0.67,35.735,-0.58);way["natural"="coastline"](35.68,-0.67,35.735,-0.58);way["leisure"~"park|garden"](35.68,-0.67,35.735,-0.58);way["landuse"~"grass|forest"](35.68,-0.67,35.735,-0.58););out body geom;';
+ const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+ for(const url of endpoints){
+  try{
+   status.textContent='Loading real Oran map…';
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),28000);
+   let res;try{res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q),signal:controller.signal})}finally{clearTimeout(timer)}
+   if(!res.ok)throw Error('Map server busy');
+   const data=await res.json();
+   try{const packed=JSON.stringify(data);if(packed.length<4500000)localStorage.setItem(cacheKey,packed)}catch(e){console.warn('Map cache skipped',e)}
+   apply(data);return;
+  }catch(e){console.warn('Map endpoint unavailable',e)}
+ }
+ status.textContent='Map service is slow right now; game remains playable. Reload to retry.';
+}
 loadRealOran();
 // Santa Cruz is placed at its real geographic position; no invented cone hills or fort props.
 // No random filler trees: the city scene is based on mapped Oran data.
