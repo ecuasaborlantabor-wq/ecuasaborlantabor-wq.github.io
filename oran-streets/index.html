@@ -35,9 +35,9 @@ function addBuilding(coords,tags){if(coords.length<4||buildingLots.length>45000)
 function buildBatchedCity(){const dummy=new THREE.Object3D();if(roadSegments.length){const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0x42494d),roadSegments.length);for(let i=0;i<roadSegments.length;i++){const r=roadSegments[i];dummy.position.set(r.x,r.y,r.z);dummy.rotation.set(0,r.angle,0);dummy.scale.set(r.width,.13,r.len);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true;osmGroup.add(mesh)}if(roadMarks.length){const marks=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0xe2d8b8),roadMarks.length);for(let i=0;i<roadMarks.length;i++){const r=roadMarks[i];dummy.position.set(r.x,r.y,r.z);dummy.rotation.set(0,r.angle,0);dummy.scale.set(.018,.008,r.len);dummy.updateMatrix();marks.setMatrixAt(i,dummy.matrix)}marks.instanceMatrix.needsUpdate=true;osmGroup.add(marks)}if(buildingLots.length){const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),buildingLots.length),color=new THREE.Color();for(let i=0;i<buildingLots.length;i++){const b=buildingLots[i];dummy.position.set(b.x,terrainHeight(b.x,b.z)+b.h/2,b.z);dummy.rotation.set(0,0,0);dummy.scale.set(b.w,b.h,b.d);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,color.setHex(b.color))}mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;osmGroup.add(mesh);const windowData=[];for(const b of buildingLots){if(windowData.length>12000)break;const rows=Math.max(1,Math.min(8,Math.floor(b.h/.34))),cols=Math.max(1,Math.min(10,Math.floor(b.w/.28)));for(let row=0;row<rows&&windowData.length<12000;row++)for(let col=0;col<cols&&windowData.length<12000;col++){const x=b.x-b.w/2+(col+.5)*b.w/cols,y=terrainHeight(b.x,b.z)+.17+(row+.5)*Math.min(.32,b.h/rows);windowData.push({x,y,z:b.z-b.d/2-.008,w:Math.min(.09,b.w/cols*.48),h:.105})}}if(windowData.length){const windows=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0x526d79),windowData.length);for(let i=0;i<windowData.length;i++){const w=windowData[i];dummy.position.set(w.x,w.y,w.z);dummy.rotation.set(0,0,0);dummy.scale.set(w.w,w.h,.012);dummy.updateMatrix();windows.setMatrixAt(i,dummy.matrix)}windows.instanceMatrix.needsUpdate=true;osmGroup.add(windows)}}}
 async function loadRealOran(){
  const status=document.querySelector('#mission'),cacheKey='oran_osm_central_v4';
- const apply=data=>{
+ const apply=async data=>{
   status.textContent='Building Oran streets…';
-  for(const el of data.elements||[]){
+  const elements=data.elements||[];for(let index=0;index<elements.length;index++){const el=elements[index];
    if(!el.geometry)continue;
    if(el.tags&&el.tags.highway)addRoad(el.geometry,el.tags.highway);
    else if(el.tags&&el.tags.building)addBuilding(el.geometry,el.tags);
@@ -49,6 +49,7 @@ async function loadRealOran(){
      if(len>1)roadSegments.push({x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,len,angle:Math.atan2(dx,dz),width:1.5,y:.02});
     }
    }
+   if(index%350===349){status.textContent='Loading Oran map '+Math.round(index/elements.length*100)+'%';await new Promise(resolve=>requestAnimationFrame(resolve))}
   }
   buildBatchedCity();spawnTraffic();
   for(const p of pedestrians){
@@ -56,7 +57,7 @@ async function loadRealOran(){
   }
   status.textContent='Oran map ready · '+(data.elements||[]).length+' map features';
  };
- try{const cached=localStorage.getItem(cacheKey);if(cached){apply(JSON.parse(cached));return}}catch(e){console.warn('Map cache unavailable',e)}
+ try{const cached=localStorage.getItem(cacheKey);if(cached){await apply(JSON.parse(cached));return}}catch(e){console.warn('Map cache unavailable',e)}
  const q='[out:json][timeout:25];(way["highway"](35.68,-0.67,35.735,-0.58);way["building"](35.68,-0.67,35.735,-0.58);way["natural"="coastline"](35.68,-0.67,35.735,-0.58);way["leisure"~"park|garden"](35.68,-0.67,35.735,-0.58);way["landuse"~"grass|forest"](35.68,-0.67,35.735,-0.58););out body geom;';
  const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
  for(const url of endpoints){
@@ -67,7 +68,7 @@ async function loadRealOran(){
    if(!res.ok)throw Error('Map server busy');
    const data=await res.json();
    try{const packed=JSON.stringify(data);if(packed.length<4500000)localStorage.setItem(cacheKey,packed)}catch(e){console.warn('Map cache skipped',e)}
-   apply(data);return;
+   await apply(data);return;
   }catch(e){console.warn('Map endpoint unavailable',e)}
  }
  status.textContent='Map service is slow right now; game remains playable. Reload to retry.';
