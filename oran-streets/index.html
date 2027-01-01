@@ -3,9 +3,9 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fc5d6;color:#fff;font-family:system-ui}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;z-index:5;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.panel{background:#101b25eF;border:1px solid #ffffff55;border-radius:12px;padding:9px 12px;box-shadow:0 3px 14px #0005}.brand{color:#ffd166;font-weight:950;letter-spacing:1px}.small{font-size:12px;margin-top:3px}.stats{text-align:right;font-size:12px;line-height:1.6}#hint{position:fixed;z-index:5;bottom:10px;left:50%;transform:translateX(-50%);background:#101b25eF;border-radius:20px;padding:7px 12px;font-size:11px;white-space:nowrap;pointer-events:none}#controls{position:fixed;z-index:6;bottom:16px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px;pointer-events:auto}.pad button,.act{background:#142536eF;color:white;border:1px solid #ffffff66;border-radius:12px;font-weight:bold;font-size:20px;touch-action:none}.act{height:52px;width:62px;font-size:11px}#acts{display:flex;gap:6px;pointer-events:auto}.pad button:active,.act:active{background:#bd8127}#intro{position:fixed;z-index:10;inset:0;background:#07121bea;display:grid;place-items:center;padding:18px;text-align:center}.card{max-width:500px;background:#142536;border:1px solid #ffffff55;border-radius:20px;padding:24px}h1{font-size:clamp(32px,8vw,52px);color:#ffd166;margin:0}.muted{color:#d0dbe0;font-size:13px;line-height:1.5}#play{background:#ffd166;color:#18212a;border:0;padding:13px 22px;border-radius:11px;font-weight:900;font-size:16px}@media(min-width:850px){#controls{display:none}#hint{bottom:12px}}
 </style></head><body>
-<div id="hud"><div class="panel"><div class="brand">ORAN 3D OPEN WORLD</div><div class="small" id="mission">Mission: explore Place du 1er Novembre</div></div><div class="panel stats">CASH <b id="cash">0 DA</b><br>MISSIONS <b id="done">0/5</b><br>AREA <b id="area">CENTRE</b></div></div>
-<div id="hint">WASD / arrows: move · E: enter/exit car · SPACE: mission action</div>
-<div id="controls"><div class="pad"><button data-k="ArrowUp" style="grid-column:2">▲</button><button data-k="ArrowLeft" style="grid-row:2">◀</button><button data-k="ArrowDown" style="grid-row:2;grid-column:2">▼</button><button data-k="ArrowRight" style="grid-row:2;grid-column:3">▶</button></div><div id="acts"><button class="act" id="carbtn">ENTER<br>CAR</button><button class="act" id="actbtn">ACTION</button></div></div>
+<div id="hud"><div class="panel"><div class="brand">ORAN 3D OPEN WORLD</div><div class="small" id="mission">Mission: explore Place du 1er Novembre</div></div><div class="panel stats">CASH <b id="cash">0 DA</b><br>MISSIONS <b id="done">0/5</b><br>WANTED <b id="wanted">☆☆☆☆☆</b><br>AREA <b id="area">CENTRE</b></div></div>
+<div id="hint">WASD / arrows: move · SHIFT: run · J: punch · SPACE: mission · E: car · F: wanted</div>
+<div id="controls"><div class="pad"><button data-k="ArrowUp" style="grid-column:2">▲</button><button data-k="ArrowLeft" style="grid-row:2">◀</button><button data-k="ArrowDown" style="grid-row:2;grid-column:2">▼</button><button data-k="ArrowRight" style="grid-row:2;grid-column:3">▶</button></div><div id="acts"><button class="act" id="carbtn">CAR</button><button class="act" id="runbtn">RUN</button><button class="act" id="jumpbtn">JUMP</button><button class="act" id="actbtn">ACTION</button></div></div>
 <div id="intro"><div class="card"><h1>ORAN 3D</h1><p><b>A third-person 3D adventure in Oran, Algeria.</b></p><p class="muted">Explore Oran, Algeria using OpenStreetMap's real mapped street network, building footprints, coastline, parks and neighborhoods. This game is restricted to Oran's mapped city area.</p><p class="muted">Uses free OpenStreetMap geographic data for Oran. No paid map service, account, card or subscription.</p><button id="play">START 3D ADVENTURE</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -41,22 +41,42 @@ const locations=[{n:'PLACE DU 1ER NOVEMBRE',p:[0,0,20]},{n:'SIDI EL HOUARI',p:[-
 const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.1,2.8,3,6),mat(0x244b82));body.position.y=2.2;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.85,8,7),mat(0xe0b38f));head.position.y=4.3;player.add(head);scene.add(player);player.position.set(0,0,0);
 // simple drivable car
 const car=new THREE.Group();const chassis=new THREE.Mesh(new THREE.BoxGeometry(7,2,12),mat(0xb93f35));chassis.position.y=2;car.add(chassis);const cabin=new THREE.Mesh(new THREE.BoxGeometry(5.2,2.2,5.5),mat(0x9dc4d0));cabin.position.set(0,3.8,-.5);car.add(cabin);for(let sx of [-3.5,3.5])for(let sz of [-4,4]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.7,8),mat(0x17191b));wh.rotation.z=Math.PI/2;wh.position.set(sx,1.2,sz);car.add(wh)}scene.add(car);car.position.set(12,0,0);
-let driving=false,speed=0,keys={},heading=0,cash=0,done=0,started=false;
+let driving=false,speed=0,keys={},heading=0,cash=0,done=0,started=false,jumpV=0,onGround=true,health=100,punchTime=0,wanted=0,police=null;
 const goals=[{n:'Visit Sidi El Houari',p:[-150,-30],r:500},{n:'Reach the Front de Mer',p:[100,-245],r:700},{n:'Climb to Santa Cruz',p:[-245,95],r:1000},{n:'Return to Place du 1er Novembre',p:[0,20],r:800},{n:'Explore Akid Lotfi',p:[230,155],r:1200}];
 const marker=new THREE.Mesh(new THREE.TorusGeometry(5,.7,8,24),new THREE.MeshBasicMaterial({color:0xffc52e}));marker.rotation.x=Math.PI/2;scene.add(marker);
 function setMarker(){if(done<goals.length)marker.position.set(goals[done].p[0],.8,goals[done].p[1]);else marker.visible=false}setMarker();
 function pressed(k){return !!keys[k]}onkeydown=e=>{let k=e.key===' '?'Space':e.key.startsWith('Arrow')?e.key:e.key.toLowerCase();keys[k]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(k))e.preventDefault();if(k==='e')toggle();if(k==='Space')action()};onkeyup=e=>{let k=e.key===' '?'Space':e.key.startsWith('Arrow')?e.key:e.key.toLowerCase();keys[k]=false};
 document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();keys[k]=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 function toggle(){if(!started)return;if(driving){driving=false;player.position.copy(car.position);player.position.x+=5;speed=0}else if(player.position.distanceTo(car.position)<13)driving=true}
-function action(){if(!started||done>=5)return;let q=goals[done].p,who=driving?car.position:player.position;if(Math.hypot(who.x-q[0],who.z-q[1])<20){cash+=goals[done].r;done++;document.querySelector('#cash').textContent=cash+' DA';document.querySelector('#done').textContent=done+'/5';setMarker();}}
-document.querySelector('#carbtn').onclick=toggle;document.querySelector('#actbtn').onclick=action;
+function action(){if(!started)return; if(!driving){let close=pedestrians.find(p=>p.g.position.distanceTo(player.position)<7);if(close){close.a+=Math.PI;raiseWanted();return}} if(done>=5)return;let q=goals[done].p,who=driving?car.position:player.position;if(Math.hypot(who.x-q[0],who.z-q[1])<20){cash+=goals[done].r;done++;document.querySelector('#cash').textContent=cash+' DA';document.querySelector('#done').textContent=done+'/5';setMarker();}}
+document.querySelector('#carbtn').onclick=toggle;document.querySelector('#actbtn').onclick=action;document.querySelector('#jumpbtn').onclick=jump;document.querySelector('#runbtn').onpointerdown=()=>keys.Shift=true;['pointerup','pointercancel','pointerleave'].forEach(e=>document.querySelector('#runbtn').addEventListener(e,()=>keys.Shift=false));
+
+/* Original open-world action systems inspired by the genre */
+const pedestrians=[];
+for(let i=0;i<14;i++){
+ const g=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.45,2,5),mat([0x315d87,0x8c4a35,0x47734c,0x8c783f][i%4]));torso.position.y=1.45;g.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.45,7,6),mat(0xd1a17d));head.position.y=2.75;g.add(head);
+ g.position.set(-190+rnd()*380,0,-190+rnd()*380);scene.add(g);
+ pedestrians.push({g,a:rnd()*6.28,t:100+Math.floor(rnd()*150)});
+}
+function jump(){if(!driving&&onGround){jumpV=.42;onGround=false}}
+function punch(){if(driving)return;punchTime=18;for(const p of pedestrians){if(p.g.position.distanceTo(player.position)<5){p.a+=Math.PI;break}}}
+function raiseWanted(){wanted=Math.min(5,wanted+1);document.querySelector('#wanted').textContent='★'.repeat(wanted)+'☆'.repeat(5-wanted);if(!police){police=new THREE.Group();const shell=new THREE.Mesh(new THREE.BoxGeometry(6,2,10),mat(0x1e355b));shell.position.y=2;police.add(shell);const beacon=new THREE.Mesh(new THREE.BoxGeometry(3,.5,1),mat(0xe53935));beacon.position.y=3.3;police.add(beacon);scene.add(police)}}
+function updateActionWorld(){
+ for(const p of pedestrians){p.t--;if(p.t<=0){p.a+=(rnd()-.5)*1.8;p.t=80+Math.floor(rnd()*180)}p.g.position.x+=Math.sin(p.a)*.035;p.g.position.z+=Math.cos(p.a)*.035;p.g.rotation.y=p.a}
+ if(police){const target=driving?car.position:player.position;const dx=target.x-police.position.x,dz=target.z-police.position.z,a=Math.atan2(dx,dz);police.rotation.y=a;police.position.x+=Math.sin(a)*(.16+wanted*.055);police.position.z+=Math.cos(a)*(.16+wanted*.055);if(Math.hypot(dx,dz)<10){health=Math.max(0,health-0.2);if(health===0){health=100;cash=Math.max(0,cash-100);police.position.set(target.x-35,target.y,target.z-35)}}}
+ if(punchTime>0)punchTime--;
+ if(!driving){player.position.y+=jumpV;jumpV-=.025;if(player.position.y<=0){player.position.y=0;jumpV=0;onGround=true}}
+}
+
 function move(){let f=(pressed('w')||pressed('ArrowUp'))?1:0;f-=(pressed('s')||pressed('ArrowDown'))?1:0;let turn=(pressed('a')||pressed('ArrowLeft'))?1:0;turn-=(pressed('d')||pressed('ArrowRight'))?1:0;
 if(driving){heading+=turn*.045;speed+=(f>0?.16:f<0?-.12:0);speed*=.96;speed=Math.max(-.7,Math.min(1.4,speed));car.rotation.y=heading;car.position.x+=Math.sin(heading)*speed;car.position.z+=Math.cos(heading)*speed;player.position.copy(car.position)}
-else{if(f||turn){heading+=turn*.055;player.rotation.y=heading;player.position.x+=Math.sin(heading)*f*.65;player.position.z+=Math.cos(heading)*f*.65}}
+else{if(f||turn){heading+=turn*.055;player.rotation.y=heading;player.position.x+=Math.sin(heading)*f*.65;player.position.z+=Math.cos(heading)*f*(pressed('Shift')?1.05:.65)}}
 player.position.x=Math.max(-390,Math.min(390,player.position.x));player.position.z=Math.max(-330,Math.min(330,player.position.z));car.position.x=Math.max(-390,Math.min(390,car.position.x));car.position.z=Math.max(-330,Math.min(330,car.position.z));
 const focus=driving?car.position:player.position;camera.position.lerp(new THREE.Vector3(focus.x-Math.sin(heading)*24,focus.y+17,focus.z-Math.cos(heading)*24),.12);camera.lookAt(focus.x,focus.y+3,focus.z);
 let near=locations.reduce((a,b)=>Math.hypot(focus.x-a.p[0],focus.z-a.p[2])<Math.hypot(focus.x-b.p[0],focus.z-b.p[2])?a:b);document.querySelector('#area').textContent=near.n.replaceAll(' ',' ').slice(0,17);document.querySelector('#mission').textContent=done===5?'All missions complete — free roam!':'Mission: '+goals[done].n}
-function loop(){requestAnimationFrame(loop);if(started){move();marker.rotation.z+=.015}renderer.render(scene,camera)}
+function loop(){requestAnimationFrame(loop);if(started){move();updateActionWorld();marker.rotation.z+=.015}renderer.render(scene,camera)}
 camera.position.set(0,18,35);camera.lookAt(0,0,60);loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 document.querySelector('#play').onclick=()=>{started=true;document.querySelector('#intro').style.display='none'};
 })();
