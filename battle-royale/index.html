@@ -5,9 +5,12 @@
 @media(min-width:800px){.stick{width:145px;height:145px}.knob{left:46px;top:46px}}
 </style></head><body><div id="game"></div><div id="hud"><div class="top"><div class="panel"><div class="brand">LAST ZONE</div><div>SOLO • ISLAND SECTOR 07</div></div><div class="panel"><div class="stat" id="alive">12 ALIVE</div><div class="zone" id="zone">ZONE: 02:00</div></div><div class="panel"><div>HEALTH <b id="hp">100</b></div><div>AMMO <b id="ammo">30 / 120</b></div><div>KILLS <b id="kills">0</b></div></div></div><div id="toast">DROP • LOOT • SURVIVE</div><div class="bottom"><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="actions"><button class="action" id="reload">RELOAD</button><button class="action" id="aim">AIM</button><button class="action fire" id="fire">FIRE</button></div></div><div id="hint">LEFT THUMB: MOVE • DRAG RIGHT SIDE: LOOK / AIM</div></div>
 <div id="start"><div id="card"><h1>LAST ZONE</h1><div style="color:#f5a477;font-weight:800;letter-spacing:2px">BATTLE ROYALE</div><p>Drop into a rugged island. Search the compounds, collect supplies, fight hostile squads and stay inside the shrinking safe zone. Built for touch controls.</p><p style="font-size:12px">Your saved Meshy character is loaded as the hero. This first browser build is a solo match with AI opponents.</p><button id="go">DEPLOY</button></div></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const mount=document.querySelector('#game'), scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb8c1);scene.fog=new THREE.Fog(0x9bb8c1,65,230);
 const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,500);const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xd8edff,0x526044,2.0));const sun=new THREE.DirectionalLight(0xffe4bd,3.0);sun.position.set(-55,90,40);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
