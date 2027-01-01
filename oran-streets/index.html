@@ -97,13 +97,13 @@ import {GLTFLoader} from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js
 const game=window.oranGame;
 if(game){
  const loader=new GLTFLoader();
- loader.load("https://models.codelove.in/library/q-animated-human/animated-human.glb",g=>{
-   const model=g.scene;model.scale.setScalar(.65);model.position.set(0,0,0);
+ loader.load("https://mint.gg/free-3d-models/download/realistic-male-character.glb",g=>{
+   const model=g.scene;model.scale.setScalar(2);model.position.set(0,0,0);
    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    game.player.clear();game.player.add(model);
  },undefined,()=>console.warn("Human asset unavailable; using built-in fallback."));
- loader.load("https://www.getcarve.app/assets/car-hatchback-sports.glb",g=>{
-   const model=g.scene;model.scale.setScalar(3.5);model.position.set(0,0,0);
+ loader.load("https://mint.gg/free-3d-models/download/realistic-modern-car.glb",g=>{
+   const model=g.scene;model.scale.setScalar(5);model.position.set(0,0,0);
    model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
    game.car.clear();game.car.add(model);
  },undefined,()=>console.warn("Car asset unavailable; using built-in fallback."));
